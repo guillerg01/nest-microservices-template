@@ -1,0 +1,132 @@
+# Levanta TODO el sistema con un solo comando: docker compose up --build
+#
+# Infra:  nats (broker de mensajes)  +  postgres (3 bases, una por servicio)
+# Apps:   api-gateway (HTTP)  +  4 microservicios (solo NATS)
+
+services:
+  # ---------------- Infraestructura ----------------
+  nats:
+    image: nats:2-alpine
+    command: ['-js', '-m', '8222'] # JetStream + monitoreo
+    ports:
+      # Los servicios hablan con NATS por la red interna de docker (nats:4222),
+      # NO necesitan este puerto en el host. Lo publicamos solo por comodidad.
+      # En Windows el puerto 4222 puede estar reservado por el SO (Hyper-V/WSL):
+      # si al levantar ves "bind: ... socket no permitido", usá 14222:4222.
+      - '14222:4222' # clientes (host:contenedor)
+      - '8222:8222' # http monitoring
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:8222/healthz']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: postgres
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER:-postgres}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------------- Variables comunes ----------------
+  # (se repiten por servicio; en YAML usamos anchors para no duplicar)
+  # ---------------------------------------------------
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args: { APP: api-gateway }
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NATS_URL: nats://nats:4222
+      JWT_SECRET: ${JWT_SECRET:-super-secret-change-me}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+    ports:
+      - '3000:3000'
+    depends_on:
+      nats: { condition: service_healthy }
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args: { APP: auth-service }
+    environment:
+      NODE_ENV: production
+      NATS_URL: nats://nats:4222
+      JWT_SECRET: ${JWT_SECRET:-super-secret-change-me}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: auth_db
+      DB_SYNCHRONIZE: "true"
+    depends_on:
+      nats: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+
+  projects-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args: { APP: projects-service }
+    environment:
+      NODE_ENV: production
+      NATS_URL: nats://nats:4222
+      JWT_SECRET: ${JWT_SECRET:-super-secret-change-me}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: projects_db
+      DB_SYNCHRONIZE: "true"
+    depends_on:
+      nats: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+
+  tasks-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args: { APP: tasks-service }
+    environment:
+      NODE_ENV: production
+      NATS_URL: nats://nats:4222
+      JWT_SECRET: ${JWT_SECRET:-super-secret-change-me}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: tasks_db
+      DB_SYNCHRONIZE: "true"
+    depends_on:
+      nats: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+
+  notifications-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args: { APP: notifications-service }
+    environment:
+      NODE_ENV: production
+      NATS_URL: nats://nats:4222
+      JWT_SECRET: ${JWT_SECRET:-super-secret-change-me}
+    depends_on:
+      nats: { condition: service_healthy }
+
+volumes:
+  pgdata:

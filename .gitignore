@@ -45,3 +45,7 @@ Thumbs.db
 .claude/settings.local.json
 
 .nx/polygraph
+# Variables de entorno (no subir secretos)
+.env
+.env.local
+.env.*.local

@@ -1,101 +1,94 @@
-# NestMicroservicesTemplate
+# 🧩 Nest Microservices Template
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+Plantilla **lista para producción** y **didáctica** de un backend de
+**microservicios** con NestJS, pensada para alguien que está aprendiendo backend
+y microservicios. Compacta, completa y 100% funcional.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+> Dominio de ejemplo: **gestión de proyectos y tareas** (estilo Trello mínimo),
+> end-to-end: registro → login → proyecto → tarea → evento → notificación.
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/nest?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+## ✨ Qué incluye (ejemplos de todo)
 
-## Run tasks
+- **Nx monorepo** — varias apps + librerías compartidas, build cacheado.
+- **API Gateway** (HTTP) + **4 microservicios** que solo hablan por **NATS**.
+- **2 patrones de mensajería**: request/response (`@MessagePattern`) y eventos
+  pub/sub (`@EventPattern` / `emit`).
+- **Database-per-service** con **TypeORM** + **Postgres**.
+- **Auth JWT** en el borde (gateway), con `bcrypt`.
+- **Validación** automática de DTOs (`class-validator`).
+- **Swagger / OpenAPI** en `/docs`.
+- **Logging estructurado** con Pino.
+- **Health checks** agregados.
+- **Rate limiting**, **Helmet**, **CORS**, filtro de errores global, graceful
+  shutdown.
+- **Docker Compose**: todo arriba con un comando.
+- **CI** con GitHub Actions.
+- 🧭 **Tour guiado interactivo** para probar el flujo completo desde el navegador.
 
-To run the dev server for your app, use:
+## 🚀 Arranque rápido
 
-```sh
-npx nx serve api-gateway
+```bash
+cp .env.example .env
+docker compose up --build
 ```
 
-To create a production bundle:
+Luego abrí:
 
-```sh
-npx nx build api-gateway
+| URL | Qué es |
+|-----|--------|
+| http://localhost:3000/ | 🧭 Tour guiado interactivo (probá todo acá) |
+| http://localhost:3000/docs | 📚 Swagger / OpenAPI |
+| http://localhost:3000/api/health | ❤️ Estado de todos los servicios |
+| http://localhost:8222/ | 📊 Monitor de NATS |
+
+## 🗺️ Arquitectura (resumen)
+
+```
+Browser ──HTTP──▶ API Gateway ──NATS──▶ auth / projects / tasks
+                                   └─evento─▶ notifications  (sin DB)
 ```
 
-To see all available targets to run for a project, run:
+Cada servicio tiene su propia base de datos y nunca toca la de otro.
 
-```sh
-npx nx show project api-gateway
+## 📚 Documentación (leé en orden)
+
+1. [`docs/01-CONCEPTOS.md`](docs/01-CONCEPTOS.md) — qué es un microservicio, broker, gateway, DB-per-service.
+2. [`docs/02-EMPEZAR.md`](docs/02-EMPEZAR.md) — levantar todo paso a paso.
+3. [`docs/03-ARQUITECTURA.md`](docs/03-ARQUITECTURA.md) — diagramas y flujo de un request.
+4. [`docs/04-AGREGAR-SERVICIO.md`](docs/04-AGREGAR-SERVICIO.md) — cómo extender el template.
+
+## 🧱 Estructura
+
+```
+apps/
+  api-gateway/            # HTTP + Swagger + JWT + tour guiado
+  auth-service/           # usuarios, login, JWT          (auth_db)
+  projects-service/       # CRUD proyectos                (projects_db)
+  tasks-service/          # CRUD tareas + emite eventos   (tasks_db)
+  notifications-service/  # escucha eventos y notifica    (sin DB)
+libs/
+  contracts/              # patterns + DTOs + eventos (idioma común)
+  common/                 # guard JWT, filtros, logger, validación env
+  database/               # config TypeORM reutilizable
+infra/postgres/init.sql   # crea una base por servicio
+docker-compose.yml        # NATS + Postgres + 5 servicios
+docs/                     # documentación didáctica
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+## 🛠️ Comandos
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Add new projects
-
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-Use the plugin's generator to create new projects.
-
-To generate a new application, use:
-
-```sh
-npx nx g @nx/nest:app demo
+```bash
+npx nx run-many --target=build --all   # compilar todo
+npx nx run-many --target=test --all    # tests
+npx nx serve api-gateway               # dev con recarga
+npx nx graph                           # grafo de dependencias
 ```
 
-To generate a new library, use:
+## 🧪 Stack
 
-```sh
-npx nx g @nx/node:lib mylib
-```
+NestJS 11 · Nx · NATS · TypeORM · Postgres · JWT · Pino · Swagger · BullMQ-ready
+· Docker · GitHub Actions · TypeScript estricto.
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+## 📄 Licencia
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Set up CI!
-
-### Step 1
-
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
-```
-
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/nx-api/nest?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+MIT.

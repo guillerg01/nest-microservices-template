@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nest Microservices — Tour Guiado</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --border: #30363d; --txt: #e6edf3;
+    --muted: #8b949e; --accent: #58a6ff; --green: #3fb950; --red: #f85149;
+    --yellow: #d29922; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--txt);
+    font-family: system-ui, -apple-system, Segoe UI, sans-serif; line-height: 1.5;
+  }
+  header { padding: 28px 20px; border-bottom: 1px solid var(--border); text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 24px; }
+  header p { margin: 0; color: var(--muted); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px; display: grid;
+          grid-template-columns: 1fr 420px; gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+  .step {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px; margin-bottom: 16px;
+  }
+  .step h2 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .num { background: var(--accent); color: #fff; border-radius: 50%; width: 24px; height: 24px;
+         display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
+  .step p { color: var(--muted); font-size: 14px; margin: 6px 0 12px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+  input, select {
+    width: 100%; padding: 9px 11px; background: #0d1117; color: var(--txt);
+    border: 1px solid var(--border); border-radius: 7px; font-size: 14px; font-family: inherit;
+  }
+  .row { display: flex; gap: 10px; } .row > * { flex: 1; }
+  button {
+    margin-top: 12px; padding: 10px 16px; background: var(--accent); color: #fff;
+    border: 0; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button:hover { filter: brightness(1.1); } button:disabled { opacity: .5; cursor: not-allowed; }
+  .pill { font-family: var(--mono); font-size: 12px; padding: 2px 7px; border-radius: 5px;
+          background: #1f2630; border: 1px solid var(--border); }
+  .ok { color: var(--green); } .err { color: var(--red); } .warn { color: var(--yellow); }
+  .sidebar { position: sticky; top: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .card h3 { margin: 0 0 10px; font-size: 14px; }
+  pre { background: #0d1117; border: 1px solid var(--border); border-radius: 7px; padding: 12px;
+        overflow: auto; font-family: var(--mono); font-size: 12px; max-height: 360px; margin: 0; }
+  .log-entry { border-bottom: 1px dashed var(--border); padding: 8px 0; font-family: var(--mono); font-size: 12px; }
+  .log-entry:last-child { border: 0; }
+  .method { font-weight: 700; } .muted { color: var(--muted); }
+  .arch { font-family: var(--mono); font-size: 11px; white-space: pre; color: var(--muted);
+          background: #0d1117; border: 1px solid var(--border); border-radius: 7px; padding: 12px; overflow: auto; }
+  a { color: var(--accent); }
+  .token-box { font-family: var(--mono); font-size: 11px; word-break: break-all; color: var(--green); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧩 Nest Microservices — Tour Guiado</h1>
+  <p>Probá el flujo completo end-to-end. Cada paso te explica qué pasa por detrás.</p>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="step">
+      <h2>🗺️ Cómo funciona</h2>
+      <p>El navegador habla SOLO con el <b>API Gateway</b> (HTTP). El gateway reenvía
+         todo por <b>NATS</b> a los microservicios. Cada uno tiene su propia base de datos.</p>
+      <div class="arch">Browser ──HTTP──▶ API Gateway ──NATS──▶ auth / projects / tasks
+                                          └──evento──▶ notifications (mirá los logs del contenedor)</div>
+      <p style="margin-top:12px">Docs interactivas (Swagger): <a href="/docs" target="_blank">/docs</a></p>
+    </div>
+
+    <div class="step">
+      <h2><span class="num">0</span> Health check</h2>
+      <p>Pregunta a los 3 microservicios "¿están vivos?" vía NATS y agrega las respuestas.</p>
+      <button onclick="health()">GET /api/health</button>
+    </div>
+
+    <div class="step">
+      <h2><span class="num">1</span> Registrate (auth-service)</h2>
+      <p>Crea un usuario y devuelve un <b>JWT</b>. El token queda guardado y se usa en los próximos pasos.</p>
+      <div class="row">
+        <div><label>Email</label><input id="email" value="ada@example.com" /></div>
+        <div><label>Nombre</label><input id="name" value="Ada Lovelace" /></div>
+      </div>
+      <label>Password</label><input id="password" type="password" value="secret123" />
+      <div class="row">
+        <button onclick="register()">POST /api/auth/register</button>
+        <button onclick="login()" style="background:#21262d">POST /api/auth/login</button>
+      </div>
+      <div style="margin-top:10px">Token: <span id="tokenView" class="token-box">—</span></div>
+    </div>
+
+    <div class="step">
+      <h2><span class="num">2</span> Creá un proyecto (projects-service)</h2>
+      <p>Ruta protegida: necesita el JWT. El gateway lo valida y pasa tu <code>userId</code> al servicio.</p>
+      <label>Nombre</label><input id="projName" value="Lanzamiento v1" />
+      <label>Descripción</label><input id="projDesc" value="Todo para el release" />
+      <button onclick="createProject()" id="btnProj" disabled>POST /api/projects</button>
+      <div style="margin-top:8px">Proyecto actual: <span id="projView" class="pill">ninguno</span></div>
+    </div>
+
+    <div class="step">
+      <h2><span class="num">3</span> Creá una tarea (tasks-service → evento)</h2>
+      <p>Al crear la tarea, tasks-service <b>emite el evento</b> <code>task.created</code>.
+         notifications-service lo escucha y "envía" la notificación (vela los logs).</p>
+      <label>Título</label><input id="taskTitle" value="Escribir documentación" />
+      <button onclick="createTask()" id="btnTask" disabled>POST /api/tasks</button>
+      <div style="margin-top:8px">Tarea actual: <span id="taskView" class="pill">ninguna</span></div>
+    </div>
+
+    <div class="step">
+      <h2><span class="num">4</span> Agregación + actualizar estado</h2>
+      <p>El gateway combina servicios: lista las tareas de tu proyecto. Y cambiá el estado de la tarea.</p>
+      <button onclick="listTasks()" id="btnList" disabled>GET /api/projects/:id/tasks</button>
+      <div class="row">
+        <select id="status"><option>TODO</option><option>IN_PROGRESS</option><option>DONE</option></select>
+        <button onclick="updateTask()" id="btnUpd" disabled>PATCH /api/tasks/:id</button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="sidebar">
+    <div class="card">
+      <h3>📤 Última respuesta</h3>
+      <pre id="resp">Hacé clic en cualquier paso…</pre>
+    </div>
+    <div class="card">
+      <h3>📜 Registro de peticiones</h3>
+      <div id="log"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  const state = { token: null, projectId: null, taskId: null };
+  const $ = (id) => document.getElementById(id);
+
+  function setResp(data, ok) {
+    const el = $('resp');
+    el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    el.style.color = ok ? 'var(--green)' : 'var(--red)';
+  }
+  function log(method, path, status) {
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    const cls = status >= 200 && status < 300 ? 'ok' : 'err';
+    entry.innerHTML = `<span class="method">${method}</span> <span class="muted">${path}</span> → <span class="${cls}">${status}</span>`;
+    $('log').prepend(entry);
+  }
+  async function api(method, path, body) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    let res, json;
+    try {
+      res = await fetch('/api' + path, {
+        method, headers, body: body ? JSON.stringify(body) : undefined,
+      });
+      json = await res.json().catch(() => ({}));
+    } catch (e) {
+      setResp('Error de red: ' + e.message, false); log(method, path, 0); return null;
+    }
+    log(method, path, res.status);
+    setResp(json, res.ok);
+    return res.ok ? json : null;
+  }
+  function unlockAuthed() {
+    ['btnProj','btnTask','btnList','btnUpd'].forEach(id => $(id).disabled = !state.token);
+  }
+
+  async function health() { await api('GET', '/health'); }
+
+  async function register() {
+    const d = await api('POST', '/auth/register', {
+      email: $('email').value, name: $('name').value, password: $('password').value });
+    if (d?.accessToken) onAuth(d);
+  }
+  async function login() {
+    const d = await api('POST', '/auth/login', {
+      email: $('email').value, password: $('password').value });
+    if (d?.accessToken) onAuth(d);
+  }
+  function onAuth(d) {
+    state.token = d.accessToken;
+    $('tokenView').textContent = d.accessToken.slice(0, 32) + '…';
+    unlockAuthed();
+  }
+
+  async function createProject() {
+    const d = await api('POST', '/projects', {
+      name: $('projName').value, description: $('projDesc').value });
+    if (d?.id) { state.projectId = d.id; $('projView').textContent = d.id; }
+  }
+  async function createTask() {
+    if (!state.projectId) return setResp('Creá un proyecto primero (paso 2).', false);
+    const d = await api('POST', '/tasks', {
+      title: $('taskTitle').value, projectId: state.projectId });
+    if (d?.id) { state.taskId = d.id; $('taskView').textContent = d.id; }
+  }
+  async function listTasks() {
+    if (!state.projectId) return setResp('Creá un proyecto primero.', false);
+    await api('GET', '/projects/' + state.projectId + '/tasks');
+  }
+  async function updateTask() {
+    if (!state.taskId) return setResp('Creá una tarea primero (paso 3).', false);
+    await api('PATCH', '/tasks/' + state.taskId, { status: $('status').value });
+  }
+</script>
+</body>
+</html>

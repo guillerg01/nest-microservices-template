@@ -13,7 +13,13 @@
     "lib": ["es2020", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
-    "paths": {}
+    "paths": {
+      "@nest-microservices-template/contracts": [
+        "./libs/contracts/src/index.ts"
+      ],
+      "@nest-microservices-template/common": ["./libs/common/src/index.ts"],
+      "@nest-microservices-template/database": ["./libs/database/src/index.ts"]
+    }
   },
   "exclude": ["node_modules", "tmp"]
 }
