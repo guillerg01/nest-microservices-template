@@ -8,207 +8,415 @@
   :root {
     --bg: #0d1117; --panel: #161b22; --border: #30363d; --txt: #e6edf3;
     --muted: #8b949e; --accent: #58a6ff; --green: #3fb950; --red: #f85149;
-    --yellow: #d29922; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --yellow: #d29922; --purple: #bc8cff; --orange: #ffa657;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--txt);
-    font-family: system-ui, -apple-system, Segoe UI, sans-serif; line-height: 1.5;
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--txt); font-family: system-ui,-apple-system,Segoe UI,sans-serif; line-height: 1.5; }
+  header { padding: 24px 20px; border-bottom: 1px solid var(--border); text-align: center; }
+  header h1 { font-size: 22px; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 14px; }
+  header a { color: var(--accent); }
+
+  .layout { display: grid; grid-template-columns: 1fr 400px; gap: 16px; max-width: 1200px; margin: 16px auto; padding: 0 16px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  /* SECTIONS */
+  .section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .section-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+  .tag-get    { background: #0d3a2f; color: var(--green); }
+  .tag-post   { background: #1a2f1a; color: #79c0ff; }
+  .tag-patch  { background: #2e2a0d; color: var(--yellow); }
+  .tag-delete { background: #3a0d0d; color: var(--red); }
+
+  /* FORM */
+  label { display: block; font-size: 11px; color: var(--muted); margin: 8px 0 3px; }
+  input, select, textarea {
+    width: 100%; padding: 8px 10px; background: var(--bg); color: var(--txt);
+    border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit;
   }
-  header { padding: 28px 20px; border-bottom: 1px solid var(--border); text-align: center; }
-  header h1 { margin: 0 0 6px; font-size: 24px; }
-  header p { margin: 0; color: var(--muted); }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px; display: grid;
-          grid-template-columns: 1fr 420px; gap: 20px; align-items: start; }
-  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
-  .step {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-    padding: 18px; margin-bottom: 16px;
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+
+  /* BUTTONS */
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .btn {
+    padding: 8px 14px; border: 0; border-radius: 6px; font-size: 13px;
+    font-weight: 600; cursor: pointer; font-family: inherit;
   }
-  .step h2 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-  .num { background: var(--accent); color: #fff; border-radius: 50%; width: 24px; height: 24px;
-         display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
-  .step p { color: var(--muted); font-size: 14px; margin: 6px 0 12px; }
-  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
-  input, select {
-    width: 100%; padding: 9px 11px; background: #0d1117; color: var(--txt);
-    border: 1px solid var(--border); border-radius: 7px; font-size: 14px; font-family: inherit;
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-get    { background: #0d3a2f; color: var(--green); }
+  .btn-post   { background: #0d2137; color: var(--accent); }
+  .btn-patch  { background: #2e2a0d; color: var(--yellow); }
+  .btn-delete { background: #3a0d0d; color: var(--red); }
+  .btn-auth   { background: #1f2630; color: var(--txt); }
+  .btn:not(:disabled):hover { filter: brightness(1.2); }
+
+  /* STATE CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 4px; background: #1f2630; border: 1px solid var(--border); }
+  .chip-label { color: var(--muted); margin-right: 4px; }
+  .chip-val { color: var(--accent); }
+
+  /* SIDEBAR */
+  .sidebar { position: sticky; top: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .card h3 { font-size: 13px; margin-bottom: 10px; color: var(--muted); }
+  pre#resp {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px; overflow: auto; font-family: var(--mono); font-size: 11px;
+    max-height: 280px; white-space: pre-wrap; word-break: break-word;
   }
-  .row { display: flex; gap: 10px; } .row > * { flex: 1; }
-  button {
-    margin-top: 12px; padding: 10px 16px; background: var(--accent); color: #fff;
-    border: 0; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer;
-  }
-  button:hover { filter: brightness(1.1); } button:disabled { opacity: .5; cursor: not-allowed; }
-  .pill { font-family: var(--mono); font-size: 12px; padding: 2px 7px; border-radius: 5px;
-          background: #1f2630; border: 1px solid var(--border); }
-  .ok { color: var(--green); } .err { color: var(--red); } .warn { color: var(--yellow); }
-  .sidebar { position: sticky; top: 20px; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-  .card h3 { margin: 0 0 10px; font-size: 14px; }
-  pre { background: #0d1117; border: 1px solid var(--border); border-radius: 7px; padding: 12px;
-        overflow: auto; font-family: var(--mono); font-size: 12px; max-height: 360px; margin: 0; }
-  .log-entry { border-bottom: 1px dashed var(--border); padding: 8px 0; font-family: var(--mono); font-size: 12px; }
-  .log-entry:last-child { border: 0; }
-  .method { font-weight: 700; } .muted { color: var(--muted); }
+
+  /* LOG */
+  #log { max-height: 320px; overflow-y: auto; }
+  .le { border-bottom: 1px dashed var(--border); padding: 6px 0; font-family: var(--mono); font-size: 11px; }
+  .le:last-child { border: 0; }
+  .le .m { font-weight: 700; margin-right: 4px; }
+  .le .p { color: var(--muted); margin-right: 4px; }
+  .le .s-ok   { color: var(--green); }
+  .le .s-warn { color: var(--yellow); }
+  .le .s-err  { color: var(--red); }
+
+  /* TOKEN BOX */
+  .tok { font-family: var(--mono); font-size: 11px; word-break: break-all; color: var(--green); }
+
+  /* ARCH */
   .arch { font-family: var(--mono); font-size: 11px; white-space: pre; color: var(--muted);
-          background: #0d1117; border: 1px solid var(--border); border-radius: 7px; padding: 12px; overflow: auto; }
-  a { color: var(--accent); }
-  .token-box { font-family: var(--mono); font-size: 11px; word-break: break-all; color: var(--green); }
+          background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px; overflow-x: auto; }
+
+  /* NOTICE */
+  .notice { font-size: 12px; color: var(--muted); margin-top: 6px; padding: 6px 10px; background: #1f2630; border-radius: 6px; }
+  .notice b { color: var(--yellow); }
+
+  /* STATUS BADGE */
+  .status-badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+  .s-todo  { background: #1f2630; color: var(--muted); }
+  .s-wip   { background: #2e2a0d; color: var(--yellow); }
+  .s-done  { background: #0d3a2f; color: var(--green); }
 </style>
 </head>
 <body>
+
 <header>
   <h1>🧩 Nest Microservices — Tour Guiado</h1>
-  <p>Probá el flujo completo end-to-end. Cada paso te explica qué pasa por detrás.</p>
+  <p>Probá TODOS los endpoints end-to-end. Abrí las DevTools → Network para ver los requests. Docs: <a href="/docs" target="_blank">Swagger /docs</a></p>
 </header>
 
-<div class="wrap">
-  <main>
-    <div class="step">
-      <h2>🗺️ Cómo funciona</h2>
-      <p>El navegador habla SOLO con el <b>API Gateway</b> (HTTP). El gateway reenvía
-         todo por <b>NATS</b> a los microservicios. Cada uno tiene su propia base de datos.</p>
-      <div class="arch">Browser ──HTTP──▶ API Gateway ──NATS──▶ auth / projects / tasks
-                                          └──evento──▶ notifications (mirá los logs del contenedor)</div>
-      <p style="margin-top:12px">Docs interactivas (Swagger): <a href="/docs" target="_blank">/docs</a></p>
-    </div>
+<div class="layout">
+<main>
 
-    <div class="step">
-      <h2><span class="num">0</span> Health check</h2>
-      <p>Pregunta a los 3 microservicios "¿están vivos?" vía NATS y agrega las respuestas.</p>
-      <button onclick="health()">GET /api/health</button>
-    </div>
+  <!-- ARQUITECTURA -->
+  <div class="section">
+    <div class="section-title">🗺️ Arquitectura</div>
+    <div class="arch">Browser ──HTTP──▶ API Gateway (puerto 3000)
+                             ├──NATS──▶ auth-service      (DB: auth_db)
+                             ├──NATS──▶ projects-service  (DB: projects_db)
+                             ├──NATS──▶ tasks-service     (DB: tasks_db)
+                             └──evento (fire&forget)──▶ notifications-service
 
-    <div class="step">
-      <h2><span class="num">1</span> Registrate (auth-service)</h2>
-      <p>Crea un usuario y devuelve un <b>JWT</b>. El token queda guardado y se usa en los próximos pasos.</p>
+Los microservicios NO tienen HTTP. Solo escuchan NATS.
+Mirá los logs de cada contenedor para ver el flujo completo.</div>
+    <p class="notice"><b>TIP:</b> En otra terminal: <code>docker logs -f nest-microservices-template-notifications-service-1</code></p>
+  </div>
+
+  <!-- STEP 0: HEALTH -->
+  <div class="section">
+    <div class="section-title"><span class="tag tag-get">GET</span> Health — ¿Están vivos los servicios?</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px">Pregunta a los 3 microservicios vía NATS y agrega las respuestas. No requiere token.</p>
+    <div class="btns">
+      <button class="btn btn-get" onclick="req('GET','/health')">GET /api/health</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: AUTH -->
+  <div class="section">
+    <div class="section-title">🔐 Auth — Registro y Login</div>
+    <div class="row">
+      <div><label>Email</label><input id="email" value="ada@example.com" /></div>
+      <div><label>Nombre</label><input id="name" value="Ada Lovelace" /></div>
+    </div>
+    <label>Password</label><input id="password" type="password" value="secret123" />
+    <div class="btns">
+      <button class="btn btn-post" onclick="register()">POST /api/auth/register</button>
+      <button class="btn btn-auth" onclick="login()">POST /api/auth/login</button>
+    </div>
+    <div style="margin-top:10px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Token activo:</div>
+      <div id="tokenView" class="tok">— (registrate o iniciá sesión)</div>
+    </div>
+    <p class="notice"><b>Probá:</b> Registrate 2 veces con el mismo email → <b>409</b>. Login con pass incorrecta → <b>401</b>.</p>
+  </div>
+
+  <!-- STEP 2: PROJECTS CRUD -->
+  <div class="section">
+    <div class="section-title">📁 Proyectos — CRUD completo</div>
+    <div class="row">
+      <div><label>Nombre del proyecto</label><input id="projName" value="Lanzamiento v1" /></div>
+      <div><label>Descripción</label><input id="projDesc" value="Todo para el release" /></div>
+    </div>
+    <div class="btns">
+      <button class="btn btn-post"  id="btnProjCreate" onclick="createProject()" disabled>POST /api/projects</button>
+      <button class="btn btn-get"   id="btnProjList"   onclick="listProjects()" disabled>GET /api/projects</button>
+      <button class="btn btn-get"   id="btnProjOne"    onclick="getProject()" disabled>GET /api/projects/:id</button>
+      <button class="btn btn-patch" id="btnProjUpd"    onclick="updateProject()" disabled>PATCH /api/projects/:id</button>
+      <button class="btn btn-delete" id="btnProjDel"   onclick="deleteProject()" disabled>DELETE /api/projects/:id</button>
+    </div>
+    <div class="chips">
+      <div class="chip"><span class="chip-label">proyecto:</span><span class="chip-val" id="projIdView">ninguno</span></div>
+    </div>
+    <p class="notice">El gateway extrae tu <b>userId</b> del JWT y lo pasa como <b>ownerId</b> al servicio — el microservicio nunca toca el token.</p>
+  </div>
+
+  <!-- STEP 3: TASKS CRUD -->
+  <div class="section">
+    <div class="section-title">📋 Tareas — CRUD + Eventos</div>
+    <div class="row">
+      <div><label>Título de la tarea</label><input id="taskTitle" value="Escribir documentación" /></div>
+      <div><label>Descripción (opcional)</label><input id="taskDesc" value="" /></div>
+    </div>
+    <div class="btns">
+      <button class="btn btn-post"  id="btnTaskCreate" onclick="createTask()" disabled>POST /api/tasks</button>
+      <button class="btn btn-get"   id="btnTaskList"   onclick="listTasks()" disabled>GET /api/tasks</button>
+      <button class="btn btn-get"   id="btnTaskOne"    onclick="getTask()" disabled>GET /api/tasks/:id</button>
+    </div>
+    <div style="margin-top:10px">
       <div class="row">
-        <div><label>Email</label><input id="email" value="ada@example.com" /></div>
-        <div><label>Nombre</label><input id="name" value="Ada Lovelace" /></div>
+        <div>
+          <label>Cambiar estado</label>
+          <select id="statusSel"><option>TODO</option><option>IN_PROGRESS</option><option>DONE</option></select>
+        </div>
+        <div>
+          <label>Asignar userId (opcional)</label>
+          <input id="assigneeId" placeholder="UUID del usuario (auto-fill con tu ID)" />
+        </div>
       </div>
-      <label>Password</label><input id="password" type="password" value="secret123" />
-      <div class="row">
-        <button onclick="register()">POST /api/auth/register</button>
-        <button onclick="login()" style="background:#21262d">POST /api/auth/login</button>
-      </div>
-      <div style="margin-top:10px">Token: <span id="tokenView" class="token-box">—</span></div>
-    </div>
-
-    <div class="step">
-      <h2><span class="num">2</span> Creá un proyecto (projects-service)</h2>
-      <p>Ruta protegida: necesita el JWT. El gateway lo valida y pasa tu <code>userId</code> al servicio.</p>
-      <label>Nombre</label><input id="projName" value="Lanzamiento v1" />
-      <label>Descripción</label><input id="projDesc" value="Todo para el release" />
-      <button onclick="createProject()" id="btnProj" disabled>POST /api/projects</button>
-      <div style="margin-top:8px">Proyecto actual: <span id="projView" class="pill">ninguno</span></div>
-    </div>
-
-    <div class="step">
-      <h2><span class="num">3</span> Creá una tarea (tasks-service → evento)</h2>
-      <p>Al crear la tarea, tasks-service <b>emite el evento</b> <code>task.created</code>.
-         notifications-service lo escucha y "envía" la notificación (vela los logs).</p>
-      <label>Título</label><input id="taskTitle" value="Escribir documentación" />
-      <button onclick="createTask()" id="btnTask" disabled>POST /api/tasks</button>
-      <div style="margin-top:8px">Tarea actual: <span id="taskView" class="pill">ninguna</span></div>
-    </div>
-
-    <div class="step">
-      <h2><span class="num">4</span> Agregación + actualizar estado</h2>
-      <p>El gateway combina servicios: lista las tareas de tu proyecto. Y cambiá el estado de la tarea.</p>
-      <button onclick="listTasks()" id="btnList" disabled>GET /api/projects/:id/tasks</button>
-      <div class="row">
-        <select id="status"><option>TODO</option><option>IN_PROGRESS</option><option>DONE</option></select>
-        <button onclick="updateTask()" id="btnUpd" disabled>PATCH /api/tasks/:id</button>
+      <div class="btns">
+        <button class="btn btn-patch"  id="btnTaskUpd"    onclick="updateTask()" disabled>PATCH /api/tasks/:id</button>
+        <button class="btn btn-delete" id="btnTaskDel"    onclick="deleteTask()" disabled>DELETE /api/tasks/:id</button>
       </div>
     </div>
-  </main>
+    <div class="chips">
+      <div class="chip"><span class="chip-label">tarea:</span><span class="chip-val" id="taskIdView">ninguna</span></div>
+      <div class="chip"><span class="chip-label">status:</span><span class="chip-val" id="taskStatusView">—</span></div>
+    </div>
+    <p class="notice"><b>Eventos que se disparan:</b> crear tarea → <code>task.created</code> | asignar → <code>task.assigned</code> | DONE → <code>task.completed</code>. Mirá los logs de <b>notifications-service</b>.</p>
+  </div>
 
-  <aside class="sidebar">
-    <div class="card">
-      <h3>📤 Última respuesta</h3>
-      <pre id="resp">Hacé clic en cualquier paso…</pre>
+  <!-- STEP 4: AGGREGATION -->
+  <div class="section">
+    <div class="section-title"><span class="tag tag-get">GET</span> Agregación — Tareas de un proyecto</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px">El gateway llama a <b>projects-service</b> (verifica que existe) y <b>tasks-service</b> (trae las tareas). Dos microservicios, una respuesta.</p>
+    <div class="btns">
+      <button class="btn btn-get" id="btnAgg" onclick="listTasksByProject()" disabled>GET /api/projects/:id/tasks</button>
     </div>
-    <div class="card">
-      <h3>📜 Registro de peticiones</h3>
-      <div id="log"></div>
+  </div>
+
+</main>
+
+<aside class="sidebar">
+  <!-- STATE -->
+  <div class="card">
+    <h3>🗂️ Estado de la sesión</h3>
+    <div class="chips" id="stateChips">
+      <div class="chip"><span class="chip-label">token:</span><span class="chip-val" id="sc-token">—</span></div>
+      <div class="chip"><span class="chip-label">userId:</span><span class="chip-val" id="sc-user">—</span></div>
+      <div class="chip"><span class="chip-label">project:</span><span class="chip-val" id="sc-proj">—</span></div>
+      <div class="chip"><span class="chip-label">task:</span><span class="chip-val" id="sc-task">—</span></div>
     </div>
-  </aside>
+  </div>
+
+  <!-- LAST RESPONSE -->
+  <div class="card">
+    <h3>📤 Última respuesta <span id="lastStatus" style="float:right;font-family:var(--mono);font-size:12px"></span></h3>
+    <pre id="resp">Hacé clic en cualquier botón…</pre>
+  </div>
+
+  <!-- REQUEST LOG -->
+  <div class="card">
+    <h3>📜 Historial de peticiones</h3>
+    <div id="log"></div>
+  </div>
+</aside>
 </div>
 
 <script>
-  const state = { token: null, projectId: null, taskId: null };
-  const $ = (id) => document.getElementById(id);
+  const state = { token: null, userId: null, projectId: null, taskId: null };
+  const $ = id => document.getElementById(id);
 
-  function setResp(data, ok) {
+  /* ─── UI helpers ─────────────────────────────────── */
+  function setResp(data, status) {
     const el = $('resp');
     el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
-    el.style.color = ok ? 'var(--green)' : 'var(--red)';
+    const ok = status >= 200 && status < 300;
+    el.style.color = ok ? 'var(--green)' : status < 500 ? 'var(--yellow)' : 'var(--red)';
+    $('lastStatus').textContent = status;
+    $('lastStatus').style.color = ok ? 'var(--green)' : 'var(--red)';
   }
-  function log(method, path, status) {
-    const entry = document.createElement('div');
-    entry.className = 'log-entry';
-    const cls = status >= 200 && status < 300 ? 'ok' : 'err';
-    entry.innerHTML = `<span class="method">${method}</span> <span class="muted">${path}</span> → <span class="${cls}">${status}</span>`;
-    $('log').prepend(entry);
+
+  function addLog(method, path, status) {
+    const el = document.createElement('div');
+    el.className = 'le';
+    const cls = status === 0 ? 's-err' : status < 300 ? 's-ok' : status < 500 ? 's-warn' : 's-err';
+    const label = status === 0 ? 'ERR' : status;
+    el.innerHTML = `<span class="m">${method}</span><span class="p">${path}</span><span class="${cls}">${label}</span>`;
+    $('log').prepend(el);
   }
-  async function api(method, path, body) {
+
+  function syncState() {
+    $('sc-token').textContent = state.token ? state.token.slice(0, 16) + '…' : '—';
+    $('sc-user').textContent  = state.userId  ? state.userId.slice(0, 8) + '…' : '—';
+    $('sc-proj').textContent  = state.projectId ? state.projectId.slice(0, 8) + '…' : '—';
+    $('sc-task').textContent  = state.taskId    ? state.taskId.slice(0, 8) + '…' : '—';
+
+    const authed = !!state.token;
+    const hasProj = !!state.projectId;
+    const hasTask = !!state.taskId;
+
+    ['btnProjCreate','btnProjList','btnProjOne','btnProjUpd','btnProjDel',
+     'btnTaskCreate','btnTaskList','btnTaskOne','btnTaskUpd','btnTaskDel','btnAgg'].forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      if (!authed) { el.disabled = true; return; }
+      if (['btnProjOne','btnProjUpd','btnProjDel','btnTaskCreate','btnAgg'].includes(id)) el.disabled = !hasProj;
+      else if (['btnTaskOne','btnTaskUpd','btnTaskDel'].includes(id)) el.disabled = !hasTask;
+      else el.disabled = false;
+    });
+  }
+
+  /* ─── API call ───────────────────────────────────── */
+  async function req(method, path, body) {
     const headers = { 'Content-Type': 'application/json' };
     if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
     let res, json;
     try {
-      res = await fetch('/api' + path, {
-        method, headers, body: body ? JSON.stringify(body) : undefined,
-      });
+      res = await fetch('/api' + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
       json = await res.json().catch(() => ({}));
     } catch (e) {
-      setResp('Error de red: ' + e.message, false); log(method, path, 0); return null;
+      setResp('Error de red: ' + e.message, 0);
+      addLog(method, path, 0);
+      return null;
     }
-    log(method, path, res.status);
-    setResp(json, res.ok);
+    addLog(method, path, res.status);
+    setResp(json, res.status);
     return res.ok ? json : null;
   }
-  function unlockAuthed() {
-    ['btnProj','btnTask','btnList','btnUpd'].forEach(id => $(id).disabled = !state.token);
+
+  /* ─── AUTH ───────────────────────────────────────── */
+  function onAuth(d) {
+    state.token = d.accessToken;
+    state.userId = d.user.sub;
+    $('tokenView').textContent = d.accessToken;
+    $('assigneeId').value = d.user.sub;
+    syncState();
   }
 
-  async function health() { await api('GET', '/health'); }
-
   async function register() {
-    const d = await api('POST', '/auth/register', {
+    const d = await req('POST', '/auth/register', {
       email: $('email').value, name: $('name').value, password: $('password').value });
     if (d?.accessToken) onAuth(d);
   }
+
   async function login() {
-    const d = await api('POST', '/auth/login', {
+    const d = await req('POST', '/auth/login', {
       email: $('email').value, password: $('password').value });
     if (d?.accessToken) onAuth(d);
   }
-  function onAuth(d) {
-    state.token = d.accessToken;
-    $('tokenView').textContent = d.accessToken.slice(0, 32) + '…';
-    unlockAuthed();
+
+  /* ─── PROJECTS ───────────────────────────────────── */
+  async function createProject() {
+    const d = await req('POST', '/projects', {
+      name: $('projName').value, description: $('projDesc').value || undefined });
+    if (d?.id) {
+      state.projectId = d.id;
+      $('projIdView').textContent = d.id;
+      syncState();
+    }
   }
 
-  async function createProject() {
-    const d = await api('POST', '/projects', {
-      name: $('projName').value, description: $('projDesc').value });
-    if (d?.id) { state.projectId = d.id; $('projView').textContent = d.id; }
+  async function listProjects() {
+    await req('GET', '/projects');
   }
+
+  async function getProject() {
+    if (!state.projectId) return;
+    await req('GET', '/projects/' + state.projectId);
+  }
+
+  async function updateProject() {
+    if (!state.projectId) return;
+    const newName = $('projName').value + ' (editado)';
+    const d = await req('PATCH', '/projects/' + state.projectId, { name: newName });
+    if (d?.id) $('projIdView').textContent = d.id;
+  }
+
+  async function deleteProject() {
+    if (!state.projectId) return;
+    if (!confirm('¿Eliminar el proyecto? También perderás la referencia local.')) return;
+    const d = await req('DELETE', '/projects/' + state.projectId);
+    if (d?.deleted) {
+      state.projectId = null;
+      $('projIdView').textContent = 'eliminado';
+      syncState();
+    }
+  }
+
+  /* ─── TASKS ──────────────────────────────────────── */
   async function createTask() {
-    if (!state.projectId) return setResp('Creá un proyecto primero (paso 2).', false);
-    const d = await api('POST', '/tasks', {
-      title: $('taskTitle').value, projectId: state.projectId });
-    if (d?.id) { state.taskId = d.id; $('taskView').textContent = d.id; }
+    if (!state.projectId) return setResp('Creá un proyecto primero.', 400);
+    const d = await req('POST', '/tasks', {
+      title: $('taskTitle').value,
+      description: $('taskDesc').value || undefined,
+      projectId: state.projectId,
+    });
+    if (d?.id) {
+      state.taskId = d.id;
+      $('taskIdView').textContent = d.id;
+      $('taskStatusView').textContent = d.status;
+      syncState();
+    }
   }
+
   async function listTasks() {
-    if (!state.projectId) return setResp('Creá un proyecto primero.', false);
-    await api('GET', '/projects/' + state.projectId + '/tasks');
+    await req('GET', '/tasks');
   }
+
+  async function getTask() {
+    if (!state.taskId) return;
+    await req('GET', '/tasks/' + state.taskId);
+  }
+
   async function updateTask() {
-    if (!state.taskId) return setResp('Creá una tarea primero (paso 3).', false);
-    await api('PATCH', '/tasks/' + state.taskId, { status: $('status').value });
+    if (!state.taskId) return;
+    const body = {};
+    const status = $('statusSel').value;
+    const assignee = $('assigneeId').value.trim();
+    if (status) body.status = status;
+    if (assignee) body.assigneeId = assignee;
+    const d = await req('PATCH', '/tasks/' + state.taskId, body);
+    if (d?.status) $('taskStatusView').textContent = d.status;
   }
+
+  async function deleteTask() {
+    if (!state.taskId) return;
+    if (!confirm('¿Eliminar la tarea?')) return;
+    const d = await req('DELETE', '/tasks/' + state.taskId);
+    if (d?.deleted) {
+      state.taskId = null;
+      $('taskIdView').textContent = 'eliminada';
+      $('taskStatusView').textContent = '—';
+      syncState();
+    }
+  }
+
+  /* ─── AGGREGATION ────────────────────────────────── */
+  async function listTasksByProject() {
+    if (!state.projectId) return setResp('Creá un proyecto primero.', 400);
+    await req('GET', '/projects/' + state.projectId + '/tasks');
+  }
+
+  /* ─── INIT ───────────────────────────────────────── */
+  syncState();
 </script>
 </body>
 </html>

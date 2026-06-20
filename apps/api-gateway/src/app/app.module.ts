@@ -3,7 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import {
   buildEnvSchema,
@@ -15,6 +15,7 @@ import { AuthController } from './controllers/auth.controller';
 import { ProjectsController } from './controllers/projects.controller';
 import { TasksController } from './controllers/tasks.controller';
 import { HealthController } from './controllers/health.controller';
+import { LoggingInterceptor } from './logging.interceptor';
 
 const natsClient = (name: string) => ({
   name,
@@ -48,7 +49,8 @@ const natsClient = (name: string) => ({
   controllers: [AuthController, ProjectsController, TasksController, HealthController],
   providers: [
     JwtAuthGuard,
-    { provide: APP_GUARD, useClass: ThrottlerGuard }, // throttler global
+    { provide: APP_GUARD, useClass: ThrottlerGuard },    // throttler global
+    { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor }, // HTTP logging
   ],
 })
 export class AppModule {}

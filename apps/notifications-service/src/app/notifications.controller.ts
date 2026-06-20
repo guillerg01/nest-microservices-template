@@ -23,19 +23,38 @@ export class NotificationsController {
 
   @EventPattern(EVENTS.TASK_CREATED)
   onTaskCreated(@Payload() e: TaskCreatedEvent) {
-    this.logger.log(
-      `📧 Nueva tarea "${e.title}" (${e.taskId}) en proyecto ${e.projectId}` +
-        (e.assigneeId ? ` asignada a ${e.assigneeId}` : ' sin asignar'),
-    );
+    this.logger.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    this.logger.log(`📨 EVENTO RECIBIDO → ${EVENTS.TASK_CREATED}`);
+    this.logger.log(`   taskId   : ${e.taskId}`);
+    this.logger.log(`   title    : "${e.title}"`);
+    this.logger.log(`   project  : ${e.projectId}`);
+    this.logger.log(`   assignee : ${e.assigneeId ?? 'sin asignar'}`);
+    this.logger.log(`   status   : ${e.status}`);
+    this.logger.log(`   at       : ${e.occurredAt}`);
+    this.logger.log(`📧 Simulando envío de email: "Nueva tarea asignada en tu proyecto"`);
+    this.logger.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
   }
 
   @EventPattern(EVENTS.TASK_ASSIGNED)
   onTaskAssigned(@Payload() e: TaskAssignedEvent) {
-    this.logger.log(`👤 Tarea "${e.title}" asignada a ${e.assigneeId}`);
+    this.logger.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    this.logger.log(`📨 EVENTO RECIBIDO → ${EVENTS.TASK_ASSIGNED}`);
+    this.logger.log(`   taskId   : ${e.taskId}`);
+    this.logger.log(`   title    : "${e.title}"`);
+    this.logger.log(`   assignee : ${e.assigneeId}`);
+    this.logger.log(`   at       : ${e.occurredAt}`);
+    this.logger.log(`📱 Simulando push notification: "👤 Te asignaron una tarea"`);
+    this.logger.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
   }
 
   @EventPattern(EVENTS.TASK_COMPLETED)
   onTaskCompleted(@Payload() e: TaskCompletedEvent) {
-    this.logger.log(`✅ Tarea "${e.title}" completada`);
+    this.logger.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    this.logger.log(`📨 EVENTO RECIBIDO → ${EVENTS.TASK_COMPLETED}`);
+    this.logger.log(`   taskId   : ${e.taskId}`);
+    this.logger.log(`   title    : "${e.title}"`);
+    this.logger.log(`   at       : ${e.occurredAt}`);
+    this.logger.log(`🎉 Simulando Slack message: "✅ Tarea completada: ${e.title}"`);
+    this.logger.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
   }
 }
